@@ -1,0 +1,63 @@
+{
+  "name": "bakery-crm-erp",
+  "version": "1.0.0",
+  "description": "Comprehensive Bakery Customer Relationship Management and Enterprise Resource Planning System",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "install:all": "npm install && npm run install:backend && npm run install:frontend && npm run install:ai",
+    "install:backend": "cd packages/backend && npm install",
+    "install:frontend": "cd packages/frontend && npm install",
+    "install:ai": "cd packages/ai-service && pip install -r requirements.txt",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\" \"npm run dev:ai\"",
+    "dev:backend": "cd packages/backend && npm run dev",
+    "dev:frontend": "cd packages/frontend && npm run dev",
+    "dev:ai": "cd packages/ai-service && python -m uvicorn src.main:app --reload --port 8000",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "cd packages/backend && npm run build",
+    "build:frontend": "cd packages/frontend && npm run build",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:ai",
+    "test:backend": "cd packages/backend && npm test",
+    "test:frontend": "cd packages/frontend && npm test",
+    "test:ai": "cd packages/ai-service && python -m pytest tests/ -v",
+    "test:comprehensive": "cd packages/backend && ./scripts/run-comprehensive-tests.sh",
+    "lint": "npm run lint:backend && npm run lint:frontend",
+    "lint:backend": "cd packages/backend && npm run lint",
+    "lint:frontend": "cd packages/frontend && npm run lint",
+    "clean": "npm run clean:backend && npm run clean:frontend",
+    "clean:backend": "cd packages/backend && rm -rf dist node_modules",
+    "clean:frontend": "cd packages/frontend && rm -rf dist node_modules",
+    "setup": "npm run install:all && npm run setup:env",
+    "setup:env": "echo 'Please copy .env.example files to .env and configure them'",
+    "validate": "node validate-comprehensive-testing.js",
+    "health": "npm run health:backend && npm run health:frontend && npm run health:ai",
+    "health:backend": "curl -f http://localhost:3000/health || echo 'Backend not running'",
+    "health:frontend": "curl -f http://localhost:5173 || echo 'Frontend not running'",
+    "health:ai": "curl -f http://localhost:8000/health || echo 'AI service not running'"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/bakery-crm-erp.git"
+  },
+  "keywords": [
+    "bakery",
+    "crm",
+    "erp",
+    "management",
+    "typescript",
+    "react",
+    "nodejs",
+    "postgresql"
+  ],
+  "author": "Your Organization",
+  "license": "MIT"
+}

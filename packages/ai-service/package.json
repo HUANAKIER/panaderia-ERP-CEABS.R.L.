@@ -1,0 +1,30 @@
+{
+  "name": "@bakery-crm/ai-service",
+  "version": "1.0.0",
+  "description": "AI analytics service for bakery CRM/ERP system",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "python3 -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8001",
+    "start": "python3 -m uvicorn src.main:app --host 0.0.0.0 --port 8001",
+    "build": "python3 -m compileall src/",
+    "test": "python3 -m pytest tests/ -v",
+    "test:unit": "python3 -m pytest tests/test_models.py tests/test_data_pipeline.py -v",
+    "test:integration": "python3 -m pytest tests/test_integration.py -v",
+    "test:api": "python3 -m pytest tests/test_analytics_api.py -v",
+    "test:coverage": "python3 -m pytest tests/ --cov=src --cov-report=html",
+    "test:watch": "python3 -m pytest tests/ -v --tb=short -f",
+    "lint": "python3 -m flake8 src/ tests/",
+    "lint:fix": "python3 -m black src/ tests/ && python3 -m flake8 src/ tests/",
+    "format": "python3 -m black src/ tests/",
+    "type-check": "python3 -m mypy src/",
+    "migrate": "python3 -c \"import asyncio; from src.database import init_db; asyncio.run(init_db())\"",
+    "health": "curl -f http://localhost:8001/health || exit 1"
+  },
+  "dependencies": {
+    "@bakery-crm/shared": "*"
+  },
+  "devDependencies": {},
+  "engines": {
+    "python": ">=3.9.0"
+  }
+}
