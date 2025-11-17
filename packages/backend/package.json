@@ -10,7 +10,7 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@bakery-crm-erp/shared": "file:../shared",
+    "@bakery-crm-erp/shared": "../shared",
     "@types/uuid": "^10.0.0",
     "bcrypt": "^5.1.1",
     "cors": "^2.8.5",

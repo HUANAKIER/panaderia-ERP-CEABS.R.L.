@@ -26,78 +26,55 @@ pool.on('error', (err) => {
 });
 
 /**
- * Execute a query with tenant isolation
+ * Execute a query
  * @param text SQL query text
  * @param params Query parameters
- * @param tenantId Current tenant ID for row-level security
  * @returns Query result
  */
-export async function query(text: string, params: any[] = [], tenantId?: string) {
+export async function query(text: string, params: any[] = []) {
   const start = Date.now();
+  const client = await pool.connect();
   
   try {
-    // Set the tenant ID in the session if provided
-    let client: PoolClient;
+    const result = await client.query(text, params);
+    const duration = Date.now() - start;
     
-    if (tenantId) {
-      client = await pool.connect();
-      await client.query('SET LOCAL app.current_tenant_id TO $1', [tenantId]);
-    } else {
-      client = await pool.connect();
-    }
+    logger.debug('Executed query', {
+      text,
+      duration,
+      rows: result.rowCount
+    });
     
-    try {
-      const result = await client.query(text, params);
-      const duration = Date.now() - start;
-      
-      logger.debug('Executed query', { 
-        text, 
-        duration, 
-        rows: result.rowCount,
-        tenantId 
-      });
-      
-      return result;
-    } finally {
-      client.release();
-    }
+    return result;
   } catch (error) {
     logger.error('Database query error', { 
       text, 
-      error, 
-      tenantId 
+      error
     });
     throw error;
+  } finally {
+    client.release();
   }
 }
 
 /**
- * Execute a transaction with tenant isolation
+ * Execute a transaction
  * @param callback Function that receives a client and executes queries
- * @param tenantId Current tenant ID for row-level security
  * @returns Result of the callback function
  */
 export async function transaction<T>(
-  callback: (client: PoolClient) => Promise<T>,
-  tenantId?: string
+  callback: (client: PoolClient) => Promise<T>
 ): Promise<T> {
   const client = await pool.connect();
   
   try {
     await client.query('BEGIN');
-    
-    // Set the tenant ID in the session if provided
-    if (tenantId) {
-      await client.query('SET LOCAL app.current_tenant_id TO $1', [tenantId]);
-    }
-    
     const result = await callback(client);
     await client.query('COMMIT');
-    
     return result;
   } catch (error) {
     await client.query('ROLLBACK');
-    logger.error('Transaction error', { error, tenantId });
+    logger.error('Transaction error', { error });
     throw error;
   } finally {
     client.release();
