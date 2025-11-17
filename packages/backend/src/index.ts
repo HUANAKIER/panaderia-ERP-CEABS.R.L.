@@ -8,7 +8,6 @@ import path from 'path';
 import { StructuredLogger } from './utils/logger';
 import { pool, initializeDatabase } from './utils/database';
 import { createMigrationManager } from './utils/migrations';
-import { TenantModel } from './models/tenant.model';
 import { UserModel } from './models/user.model';
 import createApiRoutes from './routes';
 import { swaggerSpec } from './config/swagger';
@@ -29,7 +28,6 @@ dotenv.config();
 const logger = new StructuredLogger('app');
 
 // Initialize models
-const tenantModel = new TenantModel(pool);
 const userModel = new UserModel(pool);
 
 // Initialize security services
@@ -92,19 +90,6 @@ app.get('/api-docs', (req, res) => {
       'POST /api/v1/production/schedules': 'Create production schedule'
     }
   });
-});
-
-// Tenant context middleware
-app.use((req, res, next) => {
-  // Extract tenant from subdomain or header
-  const tenantId = req.headers['x-tenant-id'] as string;
-  
-  if (tenantId) {
-    // Store tenant ID in request for later use
-    (req as any).tenantId = tenantId;
-  }
-  
-  next();
 });
 
 // API routes
